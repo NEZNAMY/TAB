@@ -1,5 +1,6 @@
 package me.neznamy.tab.platforms.bukkit.platform;
 
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import me.clip.placeholderapi.PlaceholderAPI;
@@ -90,7 +91,8 @@ public class BukkitPlatform implements BackendPlatform {
     private final Map<String, Command> knownCommands;
 
     /** List of custom commands registered to be able to unregister them on reload */
-    private final List<Command> customCommands = new ArrayList<>();
+    @Getter(AccessLevel.NONE)
+    private final List<CustomCommand> customCommands = new ArrayList<>();
 
     /**
      * Constructs new instance with given plugin.
@@ -305,34 +307,56 @@ public class BukkitPlatform implements BackendPlatform {
 
     @Override
     public void registerCustomCommand(@NotNull String commandName, @NotNull BiConsumer<TabPlayer, String[]> function) {
-        Command cmd = new BukkitCommand(commandName) {
-
-            @Override
-            public boolean execute(@NotNull CommandSender commandSender, @NotNull String alias, @NotNull String[] args) {
-                if (commandSender instanceof Player) {
-                    TabPlayer p = TAB.getInstance().getPlayer(((Player) commandSender).getUniqueId());
-                    if (p == null) return false; //player not loaded correctly
-                    function.accept(p, args);
-                } else {
-                    commandSender.sendMessage(toBukkitFormat(
-                            TabComponent.fromColoredText(TAB.getInstance().getConfiguration().getMessages().getCommandOnlyFromGame())
-                    ));
-                }
-                return false;
-            }
-        };
+        CustomCommand cmd = new CustomCommand(commandName, function);
         commandMap.register(commandName, cmd);
         customCommands.add(cmd);
     }
 
     @Override
     public void unregisterAllCustomCommands() {
-        for (Command command : customCommands) {
+        for (CustomCommand command : customCommands) {
             knownCommands.remove(command.getName());
             knownCommands.remove(command.getName() + ":" + command.getName());
             command.unregister(commandMap);
+            command.function = null; // See CustomCommand javadoc
         }
         customCommands.clear();
+    }
+
+    /**
+     * Command registered by {@link #registerCustomCommand(String, BiConsumer)}.
+     * <p>
+     * Bukkit's help map creates a help topic for every command that exists when the server starts
+     * and keeps it even after the command is removed from the command map. That topic holds this
+     * command object, so the handler is cleared on unregister. Otherwise, it would keep the feature
+     * instance that registered it (and every player that feature tracks) in memory until restart.
+     */
+    private class CustomCommand extends BukkitCommand {
+
+        /** Command handler, {@code null} once the command was unregistered */
+        @Nullable
+        private volatile BiConsumer<TabPlayer, String[]> function;
+
+        private CustomCommand(@NotNull String name, @NotNull BiConsumer<TabPlayer, String[]> function) {
+            super(name);
+            this.function = function;
+        }
+
+        @Override
+        public boolean execute(@NotNull CommandSender commandSender, @NotNull String alias, @NotNull String[] args) {
+            BiConsumer<TabPlayer, String[]> function = this.function;
+            if (function == null) return false; // Unregistered on reload
+            if (commandSender instanceof Player) {
+                TabPlayer p = TAB.getInstance().getPlayer(((Player) commandSender).getUniqueId());
+                if (p == null) return false; //player not loaded correctly
+                function.accept(p, args);
+            } else {
+                commandSender.sendMessage(toBukkitFormat(
+                        TabComponent.fromColoredText(TAB.getInstance().getConfiguration().getMessages().getCommandOnlyFromGame())
+                ));
+            }
+            return false;
+        }
     }
 
     @Override

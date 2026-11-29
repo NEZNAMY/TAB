@@ -27,7 +27,7 @@ import java.util.Map.Entry;
  */
 @Getter
 public class ScoreboardManagerImpl extends RefreshableFeature implements ScoreboardManager, JoinListener,
-        DisplayObjectiveListener, ObjectiveListener, Loadable,
+        DisplayObjectiveListener, ObjectiveListener, Loadable, UnLoadable,
         QuitListener, CustomThreaded, ServerSwitchListener, Dumpable {
 
     /** Objective name used by this feature */
@@ -92,6 +92,16 @@ public class ScoreboardManagerImpl extends RefreshableFeature implements Scorebo
         for (TabPlayer p : TAB.getInstance().getOnlinePlayers()) {
             onJoin(p);
         }
+    }
+
+    @Override
+    public void unload() {
+        // Players get new TabPlayer instances on load, drop the old ones so this instance cannot keep them in memory.
+        // No packets needed, FeatureManager clears scoreboards of all players right after.
+        for (ScoreboardImpl scoreboard : registeredScoreboards.values()) {
+            scoreboard.getPlayers().clear();
+        }
+        announcement = null;
     }
 
     @NotNull
