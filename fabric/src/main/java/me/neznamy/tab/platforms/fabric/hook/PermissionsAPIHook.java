@@ -2,7 +2,7 @@ package me.neznamy.tab.platforms.fabric.hook;
 
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 import org.jetbrains.annotations.NotNull;
@@ -19,14 +19,14 @@ public class PermissionsAPIHook {
     /**
      * Checks for permission and returns the result.
      *
-     * @param   source
-     *          Source to check permission of
+     * @param   player
+     *          Player to check permission for
      * @param   permission
      *          Permission node to check
      * @return  {@code true} if has permission, {@code false} if not
      */
-    public static boolean hasPermission(@NotNull CommandSourceStack source, @NotNull String permission) {
-        if (source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS))) return true;
-        return fabricPermissionsApi && Permissions.check(source, permission);
+    public static boolean hasPermission(@NotNull ServerPlayer player, @NotNull String permission) {
+        if (player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS))) return true;
+        return fabricPermissionsApi && Permissions.check(player, permission);
     }
 }

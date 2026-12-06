@@ -6,6 +6,7 @@ import me.neznamy.tab.shared.TabConstants;
 import me.neznamy.tab.shared.chat.component.TabComponent;
 import me.neznamy.tab.shared.platform.TabPlayer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -29,8 +30,8 @@ public class FabricTabCommand extends FabricCommand {
     @Override
     public int execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
         if (TAB.getInstance().isPluginDisabled()) {
-            boolean hasReloadPermission = PermissionsAPIHook.hasPermission(source, TabConstants.Permission.COMMAND_RELOAD);
-            boolean hasAdminPermission = PermissionsAPIHook.hasPermission(source, TabConstants.Permission.COMMAND_ALL);
+            boolean hasReloadPermission = source.getEntity() == null || PermissionsAPIHook.hasPermission((ServerPlayer) source.getEntity(), TabConstants.Permission.COMMAND_RELOAD);
+            boolean hasAdminPermission = source.getEntity() == null || PermissionsAPIHook.hasPermission((ServerPlayer) source.getEntity(), TabConstants.Permission.COMMAND_ALL);
             for (TabComponent message : TAB.getInstance().getDisabledCommand().execute(args, hasReloadPermission, hasAdminPermission)) {
                 source.sendSystemMessage(message.convert());
             }
