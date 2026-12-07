@@ -35,7 +35,7 @@ For Maven users, you can add the API dependency like this:
     <dependency>
         <groupId>com.github.NEZNAMY</groupId>
         <artifactId>TAB-API</artifactId>
-        <version>6.1.2</version>
+        <version>6.2.1</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -50,7 +50,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.NEZNAMY:TAB-API:6.1.2'
+    compileOnly 'com.github.NEZNAMY:TAB-API:6.2.1'
 }
 ```
 
@@ -61,7 +61,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.NEZNAMY", "TAB-API", "6.1.2")
+    compileOnly("com.github.NEZNAMY", "TAB-API", "6.2.1")
 }
 ```
 
