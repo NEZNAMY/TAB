@@ -19,7 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import java.lang.reflect.Field;
 
 /**
- * Implementation provider using direct NMS code for 26.2.
+ * Implementation provider using direct NMS code for 26.2 - 26.4.
  */
 @Getter
 public class NMSImplementationProvider implements ImplementationProvider {

@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 public enum ProtocolVersion {
 
     UNKNOWN,
+    V26_4   (778),
     V26_3   (777),
     V26_2   (776),
     V26_1_2 (775),

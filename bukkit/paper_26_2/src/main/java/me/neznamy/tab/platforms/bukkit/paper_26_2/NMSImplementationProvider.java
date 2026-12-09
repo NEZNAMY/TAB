@@ -14,7 +14,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Implementation provider using direct Mojang-mapped NMS code for Paper 26.2 - 26.3.
+ * Implementation provider using direct Mojang-mapped NMS code for Paper 26.2 - 26.4.
  */
 @Getter
 public class NMSImplementationProvider implements ImplementationProvider {
