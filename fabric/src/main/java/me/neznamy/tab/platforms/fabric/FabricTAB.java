@@ -22,7 +22,9 @@ public class FabricTAB implements DedicatedServerModInitializer {
     public void onInitializeServer() {
         CommandRegistrationCallback.EVENT.register((dispatcher, commandBuildContext, commandSelection) -> COMMAND_DISPATCHER = dispatcher);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> TAB.create(new FabricPlatform(server)));
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> TAB.getInstance().unload());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            if (TAB.getInstance() != null) TAB.getInstance().unload();
+        });
     }
 
     /**
