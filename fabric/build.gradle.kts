@@ -14,11 +14,12 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/") // Adventure
 }
 
-val minecraftVersion = "26.3"
+val minecraftVersion = "26.4"
 
 // Fabric API versions for each Minecraft version for easier backporting
 // Official website (for updating in the future): https://fabricmc.net/develop/
 val fabricApiVersions = mapOf(
+    "26.4" to "0.169.2+26.4",
     "26.3" to "0.160.5+26.3",
     "26.2" to "0.150.3+26.2",
     "26.1.2" to "0.150.0+26.1.2"
@@ -27,7 +28,7 @@ val fabricApiVersions = mapOf(
 dependencies {
     minecraft("com.mojang:minecraft:${minecraftVersion}")
     api(projects.shared)
-    implementation("me.lucko:fabric-permissions-api:0.7.0")
+    implementation("me.lucko:fabric-permissions-api:0.7.2")
     implementation("eu.pb4:placeholder-api:3.0.0+26.1")
     implementation("net.fabricmc:fabric-loader:0.19.2")
     implementation(fabricApi.module("fabric-lifecycle-events-v1", fabricApiVersions.getValue(minecraftVersion)))
