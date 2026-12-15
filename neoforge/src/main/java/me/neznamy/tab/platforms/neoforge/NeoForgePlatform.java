@@ -27,7 +27,6 @@ import me.neznamy.tab.shared.platform.Scoreboard;
 import me.neznamy.tab.shared.platform.TabList;
 import me.neznamy.tab.shared.platform.TabPlayer;
 import net.minecraft.SharedConstants;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
@@ -102,7 +101,7 @@ public record NeoForgePlatform(MinecraftServer server) implements BackendPlatfor
 
     @Override
     public void registerCommand() {
-        NeoForgeTAB.COMMAND_DISPATCHER.getRoot().addChild(new NeoForgeTabCommand(getCommand()).getCommand());
+        // The command is registered before NeoForge builds the command tree.
     }
 
     @Override
@@ -218,27 +217,12 @@ public record NeoForgePlatform(MinecraftServer server) implements BackendPlatfor
 
     @Override
     public void registerCustomCommand(@NotNull String commandName, @NotNull BiConsumer<TabPlayer, String[]> function) {
-        NeoForgeCommand command = new NeoForgeCommand(commandName) {
-
-            @Override
-            public int execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
-                if (source.getEntity() != null) {
-                    TabPlayer p = TAB.getInstance().getPlayer(source.getEntity().getUUID());
-                    if (p == null) return 0; //player not loaded correctly
-                    function.accept(p, args);
-                    return 0;
-                }
-                source.sendSystemMessage(TabComponent.fromColoredText(
-                        TAB.getInstance().getConfiguration().getMessages().getCommandOnlyFromGame()).convert());
-                return 0;
-            }
-        };
-        NeoForgeTAB.COMMAND_DISPATCHER.getRoot().addChild(command.getCommand());
+        // Configurable custom commands are currently disabled on NeoForge.
     }
 
     @Override
     public void unregisterAllCustomCommands() {
-        // Not supported?
+        // Configurable custom commands are currently disabled on NeoForge.
     }
 
     @Override

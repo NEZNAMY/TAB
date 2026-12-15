@@ -34,7 +34,6 @@ import me.neznamy.tab.shared.platform.TabPlayer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.SharedConstants;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
@@ -122,7 +121,7 @@ public record FabricPlatform(MinecraftServer server) implements BackendPlatform 
 
     @Override
     public void registerCommand() {
-        FabricTAB.COMMAND_DISPATCHER.getRoot().addChild(new FabricTabCommand(getCommand()).getCommand());
+        // The command is registered before Fabric builds the initial command tree.
     }
 
     @Override
@@ -238,27 +237,12 @@ public record FabricPlatform(MinecraftServer server) implements BackendPlatform 
 
     @Override
     public void registerCustomCommand(@NotNull String commandName, @NotNull BiConsumer<TabPlayer, String[]> function) {
-        FabricCommand command = new FabricCommand(commandName) {
-
-            @Override
-            public int execute(@NotNull CommandSourceStack source, @NotNull String[] args) {
-                if (source.getEntity() != null) {
-                    TabPlayer p = TAB.getInstance().getPlayer(source.getEntity().getUUID());
-                    if (p == null) return 0; //player not loaded correctly
-                    function.accept(p, args);
-                    return 0;
-                }
-                source.sendSystemMessage(TabComponent.fromColoredText(
-                        TAB.getInstance().getConfiguration().getMessages().getCommandOnlyFromGame()).convert());
-                return 0;
-            }
-        };
-        FabricTAB.COMMAND_DISPATCHER.getRoot().addChild(command.getCommand());
+        // Configurable custom commands are currently disabled on Fabric.
     }
 
     @Override
     public void unregisterAllCustomCommands() {
-        // Not supported?
+        // Configurable custom commands are currently disabled on Fabric.
     }
 
     @Override

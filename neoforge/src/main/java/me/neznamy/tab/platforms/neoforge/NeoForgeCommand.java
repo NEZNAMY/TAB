@@ -1,98 +1,78 @@
 package me.neznamy.tab.platforms.neoforge;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
-import lombok.RequiredArgsConstructor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Command handler for commands for Forge.
+ * Base class for NeoForge command handlers.
  */
-@RequiredArgsConstructor
-public abstract class NeoForgeCommand {
+public abstract class NeoForgeCommand extends LiteralCommandNode<CommandSourceStack>
+        implements Command<CommandSourceStack>, ServerOnlyCustomSuggestion {
 
-    @NotNull
-    private final String commandName;
-
-    /**
-     * Builds and returns the command node.
-     *
-     * @return  Command node
-     */
-    @NotNull
-    public LiteralCommandNode<CommandSourceStack> getCommand() {
-        LiteralCommandNode<CommandSourceStack> command = Commands.literal(commandName)
-                .executes(context -> execute(context.getSource(), new String[0]))
-                .build();
-        ArgumentCommandNode<CommandSourceStack, String> args = Commands.argument("args", StringArgumentType.greedyString())
-                .suggests((context, builder) -> getSuggestions(context.getSource(), getArguments(context), builder))
-                .executes(context -> execute(context.getSource(), getArguments(context)))
-                .build();
-        command.addChild(args);
-        return command;
+    protected NeoForgeCommand(@NotNull String name) {
+        super(name, null, PermissionProviderCheck.ALWAYS_PASS.cast(), null, null, false);
+        addChild(Commands.argument("args", StringArgument.greedyString())
+                .suggests(toBrigadier())
+                .executes(this)
+                .build());
     }
 
-    @NotNull
-    private String[] getArguments(@NotNull CommandContext<CommandSourceStack> context) {
-        String input = context.getInput();
-        int firstSpace = input.indexOf(' ');
-        if (firstSpace == -1) return new String[0];
-        String rawArgs = input.substring(firstSpace + 1);
-        String[] args = rawArgs.split(" ");
-        if (rawArgs.endsWith(" ")) {
-            args = Arrays.copyOf(args, args.length+1);
-            args[args.length-1] = "";
-        }
-        return args;
+    @Override
+    public Command<CommandSourceStack> getCommand() {
+        return this;
     }
 
+    @Override
     @NotNull
-    private CompletableFuture<Suggestions> getSuggestions(@NotNull CommandSourceStack source, @NotNull String[] args,
-                                                          @NotNull SuggestionsBuilder builder) {
-        SuggestionsBuilder newBuilder = builder;
-        int lastSpace = newBuilder.getRemaining().lastIndexOf(' ');
+    public CompletableFuture<Suggestions> generate(
+            @NotNull MinecraftServer server,
+            @NotNull CommandContext<? extends SuggestionContext> context,
+            @NotNull SuggestionsBuilder builder
+    ) {
+        String[] args = getArguments(context.getInput());
+        SuggestionsBuilder argsBuilder = builder;
+        int lastSpace = argsBuilder.getRemaining().lastIndexOf(' ');
         if (lastSpace != -1) {
-            newBuilder = newBuilder.createOffset(lastSpace + 1 + newBuilder.getStart());
+            argsBuilder = argsBuilder.createOffset(lastSpace + 1 + argsBuilder.getStart());
         }
-        for (String suggestion : complete(source, args)) {
-            newBuilder.suggest(suggestion);
+        for (String suggestion : complete(context.getSource(), args)) {
+            argsBuilder.suggest(suggestion);
         }
-        return newBuilder.buildFuture();
+        return argsBuilder.buildFuture();
     }
 
-    /**
-     * Executes the command with given arguments.
-     *
-     * @param   source
-     *          Command source
-     * @param   args
-     *          Command arguments
-     * @return  Command result
-     */
+    @Override
+    public int run(@NotNull CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return execute(context.getSource(), getArguments(context.getInput()));
+    }
+
     public abstract int execute(@NotNull CommandSourceStack source, @NotNull String[] args);
 
-    /**
-     * Returns a list of possible completions for given arguments.
-     *
-     * @param   sender
-     *          Command sender, {@code null} if console
-     * @param   args
-     *          Command arguments
-     * @return  List of possible completions
-     */
     @NotNull
-    public List<String> complete(@NotNull CommandSourceStack sender, @NotNull String[] args) {
+    public List<String> complete(@NotNull SuggestionContext source, @NotNull String[] args) {
         return Collections.emptyList();
+    }
+
+    @NotNull
+    private static String[] getArguments(@NotNull String input) {
+        int commandEnd = input.indexOf(' ');
+        if (commandEnd == -1) return new String[0];
+        return input.substring(commandEnd + 1).split(" ", -1);
     }
 }

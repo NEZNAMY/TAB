@@ -6,6 +6,7 @@ import me.neznamy.tab.shared.TabConstants;
 import me.neznamy.tab.shared.chat.component.TabComponent;
 import me.neznamy.tab.shared.platform.TabPlayer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -47,10 +48,10 @@ public class ForgeTabCommand extends ForgeCommand {
 
     @NotNull
     @Override
-    public List<String> complete(@NotNull CommandSourceStack sender, @NotNull String[] args) {
+    public List<String> complete(@NotNull SuggestionContext sender, @NotNull String[] args) {
         TabPlayer player = null;
-        if (sender.getEntity() != null) {
-            player = TAB.getInstance().getPlayer(sender.getEntity().getUUID());
+        if (sender.entity() != null) {
+            player = TAB.getInstance().getPlayer(sender.entity().getUUID());
             if (player == null) return Collections.emptyList();
         }
         return TAB.getInstance().getCommand().complete(player, args);
