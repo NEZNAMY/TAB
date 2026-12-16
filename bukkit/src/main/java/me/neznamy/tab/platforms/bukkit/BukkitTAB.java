@@ -28,7 +28,11 @@ public class BukkitTAB extends JavaPlugin {
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] Use the other jar in the release instead.");
             } else {
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] Your server version (" + Bukkit.getBukkitVersion() + ") is not supported.");
-                Bukkit.getConsoleSender().sendMessage("§c[TAB] This jar only supports 1.7.10, 1.8.8, 1.12.2, 1.16.5, 1.17.1, 1.18.2 and 1.19.4 - 26.4");
+                String[] versions = {"1.7.10", "1.8.8", "1.12.2", "1.16.5", "1.17.1", "1.18.2", "1.19.4 - 1.20.4", "Paper 1.20.5/6", "1.21.1", "Paper 1.21.2 - Paper 1.21.10", "1.21.11 - 26.4"};
+                Bukkit.getConsoleSender().sendMessage("§c[TAB] This jar only supports the following versions:");
+                for (String version : versions) {
+                    Bukkit.getConsoleSender().sendMessage("§c[TAB] - " + version);
+                }
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] If you just updated to a new Minecraft version, check for TAB updates.");
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] If you are using an unsupported 1.x version, use an older version of TAB (latest TAB 5.x supports all MC 1.x versions).");
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] Thrown error message: " + e.getMessage());
