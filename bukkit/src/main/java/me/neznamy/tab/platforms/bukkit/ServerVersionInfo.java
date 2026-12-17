@@ -98,6 +98,7 @@ public class ServerVersionInfo {
         spigotVersions.put(ProtocolVersion.V26_2, "v26_2");
         spigotVersions.put(ProtocolVersion.V26_3, "v26_2");
         spigotVersions.put(ProtocolVersion.V26_4, "v26_2");
+        spigotVersions.put(ProtocolVersion.V26_4_1, "v26_2");
 
         Map<ProtocolVersion, String> paperVersions = new LinkedHashMap<>();
         paperVersions.put(ProtocolVersion.V1_20_5, "paper_1_20_5");
@@ -120,6 +121,7 @@ public class ServerVersionInfo {
         paperVersions.put(ProtocolVersion.V26_2, "paper_26_2");  // v26_2 works too
         paperVersions.put(ProtocolVersion.V26_3, "paper_26_2");
         paperVersions.put(ProtocolVersion.V26_4, "paper_26_2");
+        paperVersions.put(ProtocolVersion.V26_4_1, "paper_26_2");
 
         if (serverVersion == ProtocolVersion.UNKNOWN) {
             throw new IllegalStateException(String.format(

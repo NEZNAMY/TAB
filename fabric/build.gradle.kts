@@ -14,11 +14,12 @@ repositories {
     maven("https://repo.papermc.io/repository/maven-public/") // Adventure
 }
 
-val minecraftVersion = "26.4"
+val minecraftVersion = "26.4.1"
 
 // Fabric API versions for each Minecraft version for easier backporting
 // Official website (for updating in the future): https://fabricmc.net/develop/
 val fabricApiVersions = mapOf(
+    "26.4.1" to "0.169.5+26.4.1",
     "26.4" to "0.169.2+26.4",
     "26.3" to "0.160.5+26.3",
     "26.2" to "0.150.3+26.2",

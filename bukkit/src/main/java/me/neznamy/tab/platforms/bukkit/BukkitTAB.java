@@ -28,7 +28,7 @@ public class BukkitTAB extends JavaPlugin {
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] Use the other jar in the release instead.");
             } else {
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] Your server version (" + Bukkit.getBukkitVersion() + ") is not supported.");
-                String[] versions = {"1.7.10", "1.8.8", "1.12.2", "1.16.5", "1.17.1", "1.18.2", "1.19.4 - 1.20.4", "Paper 1.20.5/6", "1.21.1", "Paper 1.21.2 - Paper 1.21.10", "1.21.11 - 26.4"};
+                String[] versions = {"1.7.10", "1.8.8", "1.12.2", "1.16.5", "1.17.1", "1.18.2", "1.19.4 - 1.20.4", "Paper 1.20.5/6", "1.21.1", "Paper 1.21.2 - Paper 1.21.10", "1.21.11 - 26.4.1"};
                 Bukkit.getConsoleSender().sendMessage("§c[TAB] This jar only supports the following versions:");
                 for (String version : versions) {
                     Bukkit.getConsoleSender().sendMessage("§c[TAB] - " + version);
