@@ -2,10 +2,13 @@ package me.neznamy.tab.platforms.bukkit;
 
 import me.neznamy.tab.platforms.bukkit.hook.LibsDisguisesHook;
 import me.neznamy.tab.platforms.bukkit.platform.BukkitPlatform;
+import me.neznamy.tab.platforms.bukkit.platform.FoliaPlatform;
 import me.neznamy.tab.shared.backend.BackendTabPlayer;
 import me.neznamy.tab.shared.chat.component.TabComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.Statistic;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffectType;
@@ -80,8 +83,19 @@ public class BukkitTabPlayer extends BackendTabPlayer {
 
     @Override
     public void setBelowNameDistance(double distance) {
-        if (BELOW_NAME_DISTANCE != null) {
-            getPlayer().getAttribute(BELOW_NAME_DISTANCE).setBaseValue(distance);
+        if (BELOW_NAME_DISTANCE == null) return;
+        Player player = getPlayer();
+        Runnable task = () -> {
+            AttributeInstance instance = player.getAttribute(BELOW_NAME_DISTANCE);
+            if (instance != null) instance.setBaseValue(distance);
+        };
+        // Attributes are not thread-safe. Modifying them from TAB's thread can corrupt the player's
+        // attribute map (it inserts the attribute for new players and marks it dirty), which later
+        // breaks entity tracking or player data saving. Apply the change on the thread owning the player.
+        if (!(getPlatform() instanceof FoliaPlatform) && Bukkit.isPrimaryThread()) {
+            task.run();
+        } else {
+            getPlatform().runSync(player, task);
         }
     }
 
