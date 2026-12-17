@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
  * Class for handling BossBar feature
  */
 public class BossBarManagerImpl extends RefreshableFeature implements BossBarManager, JoinListener, Loadable,
-        QuitListener, CustomThreaded, Dumpable {
+        UnLoadable, QuitListener, CustomThreaded, Dumpable {
 
     @Getter private final StringToComponentCache cache = new StringToComponentCache("BossBar", 1000);
     @Getter private final ThreadExecutor customThread = new ThreadExecutor("TAB BossBar Thread");
@@ -77,6 +77,15 @@ public class BossBarManagerImpl extends RefreshableFeature implements BossBarMan
         });
         for (TabPlayer p : TAB.getInstance().getOnlinePlayers()) {
             onJoin(p);
+        }
+    }
+
+    @Override
+    public void unload() {
+        // Players get new TabPlayer instances on load, drop the old ones so this instance cannot keep them in memory.
+        // No packets needed, FeatureManager clears boss bars of all players right after.
+        for (BossBarLine line : registeredBossBars.values()) {
+            line.clearPlayersRaw();
         }
     }
 
