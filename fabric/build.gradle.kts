@@ -31,14 +31,14 @@ dependencies {
     api(projects.shared)
     implementation("me.lucko:fabric-permissions-api:0.7.2")
     implementation("eu.pb4:placeholder-api:3.0.0+26.1")
-    implementation("net.fabricmc:fabric-loader:0.19.2")
+    implementation("net.fabricmc:fabric-loader:0.20.1")
     implementation(fabricApi.module("fabric-lifecycle-events-v1", fabricApiVersions.getValue(minecraftVersion)))
     implementation(fabricApi.module("fabric-networking-api-v1", fabricApiVersions.getValue(minecraftVersion)))
     implementation(fabricApi.module("fabric-entity-events-v1", fabricApiVersions.getValue(minecraftVersion)))
     implementation(fabricApi.module("fabric-command-api-v2", fabricApiVersions.getValue(minecraftVersion)))
 }
 
-loom.accessWidenerPath.set(file("src/main/resources/resources/tab.accesswidener"))
+loom.accessWidenerPath.set(file("src/main/resources/resources/tab.classtweaker"))
 
 tasks {
     compileJava {
