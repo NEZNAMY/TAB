@@ -11,6 +11,7 @@
     "server": ["me.neznamy.tab.platforms.fabric.FabricTAB"]
   },
   "depends": {
+    "fabricloader": ">=0.19.0",
     "fabric-api-base": "*",
     "java": ">=25",
     "minecraft": [
@@ -21,5 +22,5 @@
   "recommends": {
     "fabric-permissions-api-v0": "*"
   },
-  "accessWidener": "resources/tab.accesswidener"
+  "accessWidener": "resources/tab.classtweaker"
 }
