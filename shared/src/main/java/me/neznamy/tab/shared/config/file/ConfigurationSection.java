@@ -80,13 +80,13 @@ public class ConfigurationSection {
     public List<String> getStringList(@NonNull String path) {
         List<Object> list = getNullable(path, List.class);
         if (list == null) return null;
-        return list.stream().map(o -> fixString(o.toString())).collect(Collectors.toList());
+        return list.stream().map(o -> fixString(o == null ? "" : o.toString())).collect(Collectors.toList());
     }
 
     @NotNull
     public List<String> getStringList(@NonNull String path, @NonNull List<String> defaultValue) {
         List<Object> list = getRequired(path, defaultValue, List.class);
-        return list.stream().map(o -> fixString(o.toString())).collect(Collectors.toList());
+        return list.stream().map(o -> fixString(o == null ? "" : o.toString())).collect(Collectors.toList());
     }
 
     @Nullable
