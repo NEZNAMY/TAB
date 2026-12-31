@@ -76,7 +76,8 @@ public class NameTagCommand extends SubCommand {
             return;
         }
 
-        String permission = sender == viewer ? TabConstants.Permission.COMMAND_NAMETAG_VISIBILITY : TabConstants.Permission.COMMAND_NAMETAG_VISIBILITY_OTHER;
+        // Without a viewer argument, the player whose nametag is changed decides whether this is about the sender
+        String permission = sender == (viewer == null ? player : viewer) ? TabConstants.Permission.COMMAND_NAMETAG_VISIBILITY : TabConstants.Permission.COMMAND_NAMETAG_VISIBILITY_OTHER;
         if (!hasPermission(sender, permission)) {
             sendMessage(sender, getMessages().getNoPermission());
             return;
