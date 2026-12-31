@@ -9,7 +9,9 @@ import me.neznamy.tab.shared.chat.component.object.TabAtlasSprite;
 import me.neznamy.tab.shared.chat.component.object.TabObjectComponent;
 import me.neznamy.tab.shared.chat.component.object.TabPlayerSprite;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -22,6 +24,9 @@ public abstract class ComponentConverter<T> {
 
     /** Empty UUID for creating dummy profiles */
     protected final UUID NIL_UUID = new UUID(0, 0);
+
+    /** Empty array for translatable components without arguments */
+    private static final Object[] EMPTY_ARGS = new Object[0];
 
     /**
      * Converts TAB component to NMS component.
@@ -37,7 +42,18 @@ public abstract class ComponentConverter<T> {
         if (component instanceof TabTextComponent) {
             nmsComponent = newTextComponent(((TabTextComponent) component).getText());
         } else if (component instanceof TabTranslatableComponent) {
-            nmsComponent = newTranslatableComponent(((TabTranslatableComponent) component).getKey());
+            TabTranslatableComponent translatable = (TabTranslatableComponent) component;
+            List<TabComponent> tabArgs = translatable.getArguments();
+            Object[] args;
+            if (tabArgs.isEmpty()) {
+                args = EMPTY_ARGS;
+            } else {
+                args = new Object[tabArgs.size()];
+                for (int i = 0; i < tabArgs.size(); i++) {
+                    args[i] = convert(tabArgs.get(i));
+                }
+            }
+            nmsComponent = newTranslatableComponent(translatable.getKey(), translatable.getFallback(), args);
         } else if (component instanceof TabKeybindComponent) {
             nmsComponent = newKeybindComponent(((TabKeybindComponent)component).getKeybind());
         } else if (component instanceof TabObjectComponent) {
@@ -74,14 +90,18 @@ public abstract class ComponentConverter<T> {
     public abstract T newTextComponent(@NotNull String text);
 
     /**
-     * Creates a new translatable component with the given key.
+     * Creates a new translatable component with the given key, fallback and arguments.
      *
      * @param   key
      *          Key to translate
-     * @return  Translatable component with the given key
+     * @param   fallback
+     *          Fallback text if translation key is not found, or {@code null}
+     * @param   args
+     *          Converted argument components
+     * @return  Translatable component with the given key, fallback and arguments
      */
     @NotNull
-    public abstract T newTranslatableComponent(@NotNull String key);
+    public abstract T newTranslatableComponent(@NotNull String key, @Nullable String fallback, @NotNull Object[] args);
 
     /**
      * Creates a new keybind component with given keybind.

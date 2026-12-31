@@ -30,6 +30,14 @@ dependencies {
         exclude("org.slf4j", "slf4j-api")
     }
     implementation("com.saicone.delivery4j:extension-guava:1.1.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("net.kyori:adventure-api:4.26.1")
+    testImplementation("net.kyori:adventure-text-minimessage:4.26.1")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 sourceSets.main {

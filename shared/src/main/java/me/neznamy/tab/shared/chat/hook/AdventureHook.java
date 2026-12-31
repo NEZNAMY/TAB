@@ -19,6 +19,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +31,8 @@ public class AdventureHook {
     /** Flag for tracking presence of shadow color parameter in current included adventure library (added in 1.21.4) */
     private static final boolean SHADOW_COLOR_AVAILABLE;
     private static final boolean OBJECT_COMPONENTS_AVAILABLE = ReflectionUtils.classExists("net.kyori.adventure.text.ObjectComponent");
+    private static final boolean TRANSLATABLE_FALLBACK_AVAILABLE = ReflectionUtils.methodExists(TranslatableComponent.class, "fallback");
+    private static final boolean TRANSLATION_ARGUMENTS_AVAILABLE = ReflectionUtils.classExists("net.kyori.adventure.text.TranslationArgument");
 
     static {
         boolean value;
@@ -78,7 +81,22 @@ public class AdventureHook {
             return Component.text(((TabTextComponent) component).getText(), style.build()).children(list);
         }
         if (component instanceof TabTranslatableComponent) {
-            return Component.translatable(((TabTranslatableComponent) component).getKey(), style.build()).children(list);
+            TabTranslatableComponent translatable = (TabTranslatableComponent) component;
+            List<TabComponent> tabArgs = translatable.getArguments();
+            List<Component> args;
+            if (tabArgs.isEmpty()) {
+                args = Collections.emptyList();
+            } else {
+                args = new ArrayList<>(tabArgs.size());
+                for (TabComponent arg : tabArgs) {
+                    args.add(convert(arg));
+                }
+            }
+            TranslatableComponent result = Component.translatable(translatable.getKey(), style.build(), args);
+            if (TRANSLATABLE_FALLBACK_AVAILABLE && translatable.getFallback() != null) {
+                result = result.fallback(translatable.getFallback());
+            }
+            return result.children(list);
         }
         if (component instanceof TabKeybindComponent) {
             return Component.keybind(((TabKeybindComponent) component).getKeybind(), style.build()).children(list);
@@ -133,7 +151,10 @@ public class AdventureHook {
         if (component instanceof TextComponent) {
             tabComponent = new TabTextComponent(((TextComponent) component).content());
         } else if (component instanceof TranslatableComponent) {
-            tabComponent = TabComponent.translatable(((TranslatableComponent) component).key());
+            TranslatableComponent translatable = (TranslatableComponent) component;
+            String fallback = TRANSLATABLE_FALLBACK_AVAILABLE ? translatable.fallback() : null;
+            List<TabComponent> arguments = getTranslatableArguments(translatable);
+            tabComponent = TabComponent.translatable(translatable.key(), fallback, arguments);
         } else if (component instanceof KeybindComponent) {
             tabComponent = TabComponent.keybind(((KeybindComponent) component).keybind());
         } else if (component instanceof ObjectComponent) {
@@ -167,6 +188,21 @@ public class AdventureHook {
         tabComponent.setAdventureComponent(component);
 
         return tabComponent;
+    }
+
+    @NotNull
+    @SuppressWarnings("deprecation")
+    private static List<TabComponent> getTranslatableArguments(@NotNull TranslatableComponent component) {
+        if (TRANSLATION_ARGUMENTS_AVAILABLE) {
+            return AdventureTranslatableHook.getArguments(component);
+        }
+        List<Component> args = component.args();
+        if (args.isEmpty()) return Collections.emptyList();
+        List<TabComponent> result = new ArrayList<>(args.size());
+        for (Component arg : args) {
+            result.add(convert(arg));
+        }
+        return result;
     }
 
     @Nullable

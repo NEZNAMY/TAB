@@ -14,4 +14,12 @@ dependencies {
         exclude("net.md-5", "bungeecord-chat")
     }
     compileOnly("com.github.LeonMangler:PremiumVanishAPI:2.8.8")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("net.kyori:adventure-api:4.26.1")
+    testImplementation("net.kyori:adventure-text-minimessage:4.26.1")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }

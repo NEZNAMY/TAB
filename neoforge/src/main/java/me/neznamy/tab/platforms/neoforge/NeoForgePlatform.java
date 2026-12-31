@@ -121,7 +121,17 @@ public record NeoForgePlatform(MinecraftServer server) implements BackendPlatfor
         // Component type
         MutableComponent nmsComponent = switch (component) {
             case TabTextComponent text -> Component.literal(text.getText());
-            case TabTranslatableComponent translatable -> Component.translatable(translatable.getKey());
+            case TabTranslatableComponent translatable -> {
+                List<TabComponent> tabArgs = translatable.getArguments();
+                if (tabArgs.isEmpty()) {
+                    yield Component.translatableWithFallback(translatable.getKey(), translatable.getFallback());
+                }
+                Object[] args = new Object[tabArgs.size()];
+                for (int i = 0; i < tabArgs.size(); i++) {
+                    args[i] = convertComponent(tabArgs.get(i));
+                }
+                yield Component.translatableWithFallback(translatable.getKey(), translatable.getFallback(), args);
+            }
             case TabKeybindComponent keybind -> Component.keybind(keybind.getKeybind());
             case TabObjectComponent object -> switch(object.getContents()) {
                 case TabAtlasSprite sprite -> Component.object(new AtlasSprite(Identifier.parse(sprite.getAtlas()), Identifier.parse(sprite.getSprite())));

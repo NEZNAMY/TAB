@@ -417,7 +417,7 @@ public class BukkitPlatform implements BackendPlatform {
         if (component instanceof TabTextComponent) {
             sb.append(((TabTextComponent) component).getText());
         } else if (component instanceof TabTranslatableComponent) {
-            sb.append(((TabTranslatableComponent) component).getKey());
+            sb.append(component.toLegacyText());
         } else if (component instanceof TabKeybindComponent) {
             sb.append(((TabKeybindComponent) component).getKeybind());
         } else if (component instanceof TabObjectComponent) {

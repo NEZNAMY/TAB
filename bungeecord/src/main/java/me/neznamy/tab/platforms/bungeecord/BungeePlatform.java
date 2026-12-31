@@ -211,7 +211,13 @@ public class BungeePlatform extends ProxyPlatform {
         if (component instanceof TabTextComponent) {
             bComponent = new TextComponent(((TabTextComponent) component).getText());
         } else if (component instanceof TabTranslatableComponent) {
-            bComponent = new TranslatableComponent(((TabTranslatableComponent) component).getKey());
+            TabTranslatableComponent translatable = (TabTranslatableComponent) component;
+            TranslatableComponent bTranslatable = new TranslatableComponent(translatable.getKey());
+            bTranslatable.setFallback(translatable.getFallback());
+            for (TabComponent arg : translatable.getArguments()) {
+                bTranslatable.addWith(createComponent(arg, version));
+            }
+            bComponent = bTranslatable;
         } else if (component instanceof TabKeybindComponent) {
             bComponent = new KeybindComponent(((TabKeybindComponent) component).getKeybind());
         } else if (component instanceof TabObjectComponent) {

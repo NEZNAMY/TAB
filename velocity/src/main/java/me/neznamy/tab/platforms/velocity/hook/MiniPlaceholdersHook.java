@@ -33,7 +33,8 @@ public class MiniPlaceholdersHook {
             "bold", "b", "italic", "i", "em", "underlined", "underline", "u",
             "strikethrough", "st", "obfuscated", "obf", "reset",
             "color", "c", "colour", "gradient", "rainbow", "transition",
-            "hover", "click", "newline", "br", "key", "lang", "insert",
+            "hover", "click", "newline", "br", "key", "lang", "tr", "translate",
+            "lang_or", "tr_or", "translate_or", "insert",
             "margin", "shift", "font", "shadow", "head_texture", "mineskin",
             "pride", "selector", "score", "sprite", "nbt"
     );
