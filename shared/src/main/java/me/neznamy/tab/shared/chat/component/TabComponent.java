@@ -504,6 +504,22 @@ public abstract class TabComponent {
     }
 
     /**
+     * Creates a new component of "translatable" type with given key, fallback and arguments.
+     *
+     * @param   key
+     *          Translatable key to use in the component
+     * @param   fallback
+     *          Fallback text if translation key is not found, or {@code null}
+     * @param   arguments
+     *          Translation arguments
+     * @return  New translatable component with given key, fallback and arguments
+     */
+    @NotNull
+    public static TabTranslatableComponent translatable(@NonNull String key, @Nullable String fallback, @NonNull List<TabComponent> arguments) {
+        return new TabTranslatableComponent(key, fallback, arguments);
+    }
+
+    /**
      * Creates a new component of "keybind" type with given key.
      *
      * @param   keybind

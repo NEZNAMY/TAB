@@ -8,6 +8,7 @@ import me.neznamy.tab.shared.chat.component.object.TabPlayerSprite;
 import net.minecraft.network.chat.*;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Component converter using direct mojang-mapped code.
@@ -22,8 +23,8 @@ public class NMSComponentConverter extends ComponentConverter<Component> {
 
     @Override
     @NotNull
-    public Component newTranslatableComponent(@NotNull String key) {
-        return Component.translatable(key);
+    public Component newTranslatableComponent(@NotNull String key, @Nullable String fallback, @NotNull Object[] args) {
+        return Component.translatableWithFallback(key, fallback, args);
     }
 
     @Override
