@@ -211,6 +211,13 @@ public class BossBarLine implements BossBar {
         players.remove(player);
     }
 
+    /**
+     * Removes all players from set of players without sending any packets.
+     */
+    public void clearPlayersRaw() {
+        players.clear();
+    }
+
     public void announce(int timeSeconds) {
         announceTimeTotalSeconds = timeSeconds;
         announceEndSystemTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(timeSeconds);
